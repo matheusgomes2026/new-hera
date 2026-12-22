@@ -28,7 +28,7 @@ table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;
 .rowactions{display:flex;gap:8px;align-items:center}.rowactions select{min-width:130px;width:auto;padding:7px}
 .toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}.toolbar input{max-width:280px}
 .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.formgrid label{margin-top:3px}.formgrid button{align-self:end}
-.notice{padding:12px;background:#242b70;border-radius:9px;color:#dce1ff;margin:12px 0}.error{color:#ff9baf}.success{color:#7ff0d0}
+.notice{padding:12px;background:#242b70;border-radius:9px;color:#dce1ff;margin:12px 0}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.calendar-weekday{text-align:center;color:#aab0dc;font-size:11px;padding:8px 2px}.calendar-day{min-height:88px;background:#101443;border:1px solid #343a7d;border-radius:9px;padding:7px;cursor:pointer;overflow:hidden}.calendar-day.selected,.calendar-day:hover{border-color:#f1c75b}.calendar-day.outside{opacity:.4}.calendar-day.today{box-shadow:inset 0 0 0 1px #00c9b1}.daynum{font-weight:800;margin-bottom:5px}.cal-event{font-size:10px;padding:4px;border-radius:5px;margin:3px 0;background:#263b79;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-event.completed{background:#155c50}.calendar-lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.lesson-item{padding:11px 0;border-bottom:1px solid #30366f}.lesson-item strong{display:block}.lesson-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.lesson-actions select{width:auto;min-width:120px;padding:7px}@media(max-width:650px){.calendar-lower{grid-template-columns:1fr}.calendar-day{min-height:66px;padding:4px}.cal-event{font-size:9px;padding:3px}}.error{color:#ff9baf}.success{color:#7ff0d0}
 @media(max-width:950px){.sidebar{width:70px;padding:18px 8px}.brand span:not(.bee){display:none}.nav button{font-size:0;text-align:center}.nav button:first-letter{font-size:18px}main{margin-left:70px;padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.grid2{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.filters{width:100%;flex-wrap:wrap}.filters select{flex:1}.kpis{gap:9px}.kpi{padding:13px;min-height:120px}.kpi strong{font-size:20px}.formgrid{grid-template-columns:1fr}}
 
@@ -86,6 +86,7 @@ table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;
   <button class="active" onclick="show('dashboard',this)">▦ Dashboard</button>
   <button onclick="show('students',this)">♫ Alunos</button>
   <button onclick="show('finance',this)">▤ Financeiro</button>
+  <button onclick="show('calendar',this)">▦ Calendário</button>
  </nav>
  <button style="position:absolute;bottom:20px;left:14px;background:#292e70" onclick="logout()">Sair</button>
 </aside>
@@ -111,6 +112,25 @@ table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;
   <div class="notice">Altere a situação diretamente na tabela. A mudança será salva no Supabase.</div>
   <div class="tablewrap"><table><thead><tr><th>Aluno</th><th>Modalidade</th><th>Situação</th></tr></thead><tbody id="studentRows"></tbody></table></div></div>
  </section>
+ <section id="calendar" class="section">
+  <div class="panel">
+   <div class="calendar-head"><div><h2>Agenda de aulas</h2><span class="muted">Calendário escolar NEW HERA</span></div><div class="rowactions"><button onclick="moveCalendar(-1)">‹</button><button onclick="goCalendarToday()" style="background:#30366f">Hoje</button><button onclick="moveCalendar(1)">›</button></div><strong id="calendarMonthLabel" class="gold"></strong></div>
+   <div id="calendarGrid" class="calendar-grid"></div>
+  </div>
+  <div class="calendar-lower">
+   <div class="panel"><h2 id="selectedDayTitle">Aulas do dia</h2><div id="dayLessons" class="muted">Selecione um dia.</div></div>
+   <div class="panel"><h2>Agendar aula</h2><div class="formgrid">
+    <div><label>Aluno</label><select id="lessonStudent"><option value="">Selecione o aluno</option></select></div>
+    <div><label>Título</label><input id="lessonTitle" placeholder="Aula de violão"></div>
+    <div><label>Data</label><input id="lessonDate" type="date"></div>
+    <div><label>Horário</label><input id="lessonTime" type="time" value="15:00"></div>
+    <div><label>Duração</label><select id="lessonDuration"><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option></select></div>
+    <div><label>Tipo</label><select id="lessonType"><option value="regular">Aula regular</option><option value="makeup">Reposição</option><option value="trial">Experimental</option><option value="group">Grupo</option></select></div>
+    <div style="grid-column:1/-1"><label>Observações</label><input id="lessonNotes" placeholder="Opcional"></div>
+    <button onclick="saveLesson()">Salvar aula</button>
+   </div><div class="notice">Os agendamentos ficam salvos na nuvem e vinculados ao aluno.</div></div>
+  </div>
+ </section>
  <section id="finance" class="section">
   <div class="panel"><h2>Novo lançamento financeiro</h2>
    <div class="formgrid">
@@ -130,7 +150,7 @@ table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;
 const SUPABASE_URL='https://kpchpnmqsbzoeyosregi.supabase.co';
 const SUPABASE_KEY='sb_publishable_Ttm7hsWi8L4QNzcti1Mezw_tE8u_6Pk';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let students=[],transactions=[],trendChart,statusChart;const statusEl=document.getElementById('status');
+let students=[],transactions=[],lessons=[],trendChart,statusChart;let calendarCursor=new Date();calendarCursor.setDate(1);let selectedCalendarDay=new Date();const statusEl=document.getElementById('status');
 const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labelStatus=s=>({active:'Ativo',inactive:'Inativo',paused:'A confirmar',paid:'Pago',pending:'Pendente',cancelled:'Cancelado'}[s]||s||'—');
@@ -140,9 +160,9 @@ async function start(){document.getElementById('login').style.display='none';app
 (async()=>{let {data}=await db.auth.getSession();if(data.session)start()})();
 async function loadData(){
  statusEl.textContent='Carregando dados...';
- const [s,t]=await Promise.all([db.from('students').select('*').order('name'),db.from('finance_transactions').select('*, students(name)').order('transaction_date',{ascending:false})]);
- if(s.error||t.error){statusEl.textContent='Erro ao carregar: '+(s.error?.message||t.error?.message);statusEl.className='error';return}
- students=s.data||[];transactions=t.data||[];render();renderStudents();renderFinance();statusEl.textContent='Dados sincronizados com o Supabase.';statusEl.className='success';
+ const [s,t,l]=await Promise.all([db.from('students').select('*').order('name'),db.from('finance_transactions').select('*, students(name)').order('transaction_date',{ascending:false}),db.from('lessons').select('*, students(name)').order('starts_at',{ascending:true})]);
+ if(s.error||t.error||l.error){statusEl.textContent='Erro ao carregar: '+(s.error?.message||t.error?.message||l.error?.message);statusEl.className='error';return}
+ students=s.data||[];transactions=t.data||[];lessons=l.data||[];render();renderStudents();renderFinance();renderCalendar();fillLessonStudents();statusEl.textContent='Dados sincronizados com o Supabase.';statusEl.className='success';
 }
 function filtered(){let m=month.value;return transactions.filter(t=>m==='all'||String(t.transaction_date||'').slice(0,7)===m)}
 function render(){
@@ -157,12 +177,43 @@ function render(){
  let vals=['paid','pending','cancelled'].map(k=>inc.filter(t=>t.payment_status===k).reduce((a,t)=>a+Number(t.amount||0),0));
  if(statusChart)statusChart.destroy();statusChart=new Chart(document.getElementById('statusChart'),{type:'doughnut',data:{labels:['Pago','Pendente','Cancelado'],datasets:[{data:vals,backgroundColor:['#00c9b1','#168cff','#d83acb'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#e8eaff'}}}}});
 }
-function show(id,btn){document.querySelectorAll('.section').forEach(x=>x.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');pagetitle.textContent={dashboard:'Dashboard financeiro',students:'Alunos',finance:'Financeiro'}[id]}
+function show(id,btn){document.querySelectorAll('.section').forEach(x=>x.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');pagetitle.textContent={dashboard:'Dashboard financeiro',students:'Alunos',finance:'Financeiro',calendar:'Calendário de aulas'}[id];if(id==='calendar'){renderCalendar();fillLessonStudents()}}
 function renderStudents(){let q=(studentSearch.value||'').toLowerCase();studentRows.innerHTML=students.filter(s=>(s.name||'').toLowerCase().includes(q)).map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.instrument||s.modality||'—')}</td><td><select onchange="changeStudent('${s.id}',this.value)"><option value="active" ${s.status==='active'?'selected':''}>Ativo</option><option value="inactive" ${s.status==='inactive'?'selected':''}>Inativo</option><option value="paused" ${s.status==='paused'?'selected':''}>A confirmar</option></select></td></tr>`).join('')}
 async function changeStudent(id,value){let {error}=await db.from('students').update({status:value}).eq('id',id);if(error){alert('Não foi possível atualizar: '+error.message);return}let s=students.find(x=>x.id===id);if(s)s.status=value;render();statusEl.textContent='Situação do aluno atualizada.'}
 async function addStudent(){let name=newName.value.trim(),instrument=newInstrument.value.trim();if(!name){alert('Informe o nome do aluno.');return}let {data,error}=await db.from('students').insert({name,instrument,status:'active'}).select().single();if(error){alert('Erro ao cadastrar: '+error.message);return}students.push(data);newName.value='';newInstrument.value='';renderStudents();render()}
 function renderFinance(){financeRows.innerHTML=filtered().map(t=>`<tr><td>${esc(t.description)}</td><td>${esc(t.transaction_date)}</td><td>${t.transaction_type==='income'?'Receita':'Despesa'}</td><td>${money(t.amount)}</td><td><select onchange="changePayment('${t.id}',this.value)"><option value="pending" ${t.payment_status==='pending'?'selected':''}>Pendente</option><option value="paid" ${t.payment_status==='paid'?'selected':''}>Pago</option><option value="cancelled" ${t.payment_status==='cancelled'?'selected':''}>Cancelado</option></select></td></tr>`).join('')||'<tr><td colspan="5">Nenhum lançamento.</td></tr>'}
 async function changePayment(id,value){let {error}=await db.from('finance_transactions').update({payment_status:value}).eq('id',id);if(error){alert('Erro ao atualizar: '+error.message);return}let t=transactions.find(x=>x.id===id);if(t)t.payment_status=value;render();renderFinance()}
 async function addTransaction(){let description=desc.value.trim(),amount=Number(document.getElementById('amount').value),transaction_type=type.value,transaction_date=date.value,payment_status=paystatus.value;if(!description||!amount||!transaction_date){alert('Preencha descrição, valor e data.');return}let {data,error}=await db.from('finance_transactions').insert({description,amount,transaction_type,transaction_date,payment_status}).select().single();if(error){alert('Erro ao salvar: '+error.message);return}transactions.unshift(data);desc.value='';document.getElementById('amount').value='';render();renderFinance();alert('Lançamento salvo.')}
+
+function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fillLessonStudents(){const e=document.getElementById('lessonStudent');if(!e)return;const v=e.value;e.innerHTML='<option value="">Selecione o aluno</option>'+students.filter(s=>s.status==='active').map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');if(v)e.value=v}
+function renderCalendar(){
+ const g=document.getElementById('calendarGrid');if(!g)return;
+ document.getElementById('calendarMonthLabel').textContent=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(calendarCursor);
+ g.innerHTML=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>'<div class="calendar-weekday">'+x+'</div>').join('');
+ const first=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1);const start=new Date(first);start.setDate(1-first.getDay());const today=dayKey(new Date());
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dayKey(d);const ev=lessons.filter(x=>String(x.starts_at).slice(0,10)===k);const el=document.createElement('div');el.className='calendar-day'+(d.getMonth()!==calendarCursor.getMonth()?' outside':'')+(k===today?' today':'')+(k===dayKey(selectedCalendarDay)?' selected':'');el.innerHTML='<div class="daynum">'+d.getDate()+'</div>'+ev.slice(0,3).map(x=>'<div class="cal-event">'+esc(String(x.starts_at).slice(11,16))+' '+esc(x.students?.name||x.title||'Aula')+'</div>').join('')+(ev.length>3?'<small>+'+(ev.length-3)+'</small>':'');el.onclick=()=>{selectedCalendarDay=new Date(d);document.getElementById('lessonDate').value=k;renderCalendar()};g.appendChild(el)}
+ renderDayLessons();
+}
+function renderDayLessons(){
+ const k=dayKey(selectedCalendarDay);document.getElementById('selectedDayTitle').textContent='Aulas de '+selectedCalendarDay.toLocaleDateString('pt-BR');
+ const list=lessons.filter(x=>String(x.starts_at).slice(0,10)===k).sort((a,b)=>String(a.starts_at).localeCompare(String(b.starts_at)));
+ document.getElementById('dayLessons').innerHTML=list.length?list.map(x=>'<div class="lesson-item"><strong>'+esc(String(x.starts_at).slice(11,16))+' — '+esc(x.students?.name||x.title||'Aula')+'</strong><span class="muted">'+esc(x.title||'Aula')+' · '+Number(x.duration_minutes||60)+' min</span><div class="lesson-actions"><select onchange="updateLessonStatus(\''+x.id+'\',this.value)"><option value="scheduled" '+(x.status==='scheduled'?'selected':'')+'>Agendada</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Realizada</option><option value="absent" '+(x.status==='absent'?'selected':'')+'>Falta</option><option value="cancelled" '+(x.status==='cancelled'?'selected':'')+'>Cancelada</option><option value="makeup" '+(x.status==='makeup'?'selected':'')+'>Reposição</option></select><button onclick="rescheduleLesson(\''+x.id+'\')" style="background:#30366f">Reagendar</button></div></div>').join(''):'<span class="muted">Nenhuma aula cadastrada neste dia.</span>';
+}
+function moveCalendar(n){calendarCursor.setMonth(calendarCursor.getMonth()+n);renderCalendar()}
+function goCalendarToday(){selectedCalendarDay=new Date();calendarCursor=new Date();calendarCursor.setDate(1);document.getElementById('lessonDate').value=dayKey(selectedCalendarDay);renderCalendar()}
+async function saveLesson(){
+ const student_id=document.getElementById('lessonStudent').value,date=document.getElementById('lessonDate').value,time=document.getElementById('lessonTime').value;
+ const title=document.getElementById('lessonTitle').value.trim()||'Aula',duration_minutes=Number(document.getElementById('lessonDuration').value),lesson_type=document.getElementById('lessonType').value,notes=document.getElementById('lessonNotes').value.trim();
+ if(!student_id||!date||!time){alert('Selecione aluno, data e horário.');return}
+ const starts_at=new Date(date+'T'+time+':00-03:00').toISOString();
+ const {data,error}=await db.from('lessons').insert({student_id,starts_at,duration_minutes,status:'scheduled',title,lesson_type,notes}).select('*, students(name)').single();
+ if(error){alert('Erro ao salvar aula: '+error.message);return}
+ lessons.push(data);selectedCalendarDay=new Date(date+'T12:00:00');calendarCursor=new Date(selectedCalendarDay.getFullYear(),selectedCalendarDay.getMonth(),1);document.getElementById('lessonTitle').value='';document.getElementById('lessonNotes').value='';renderCalendar();alert('Aula agendada e salva na nuvem.');
+}
+async function updateLessonStatus(id,status){const {error}=await db.from('lessons').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('Erro ao atualizar: '+error.message);return}const x=lessons.find(a=>a.id===id);if(x)x.status=status;renderCalendar()}
+async function rescheduleLesson(id){const x=lessons.find(a=>a.id===id);if(!x)return;const d=prompt('Nova data (AAAA-MM-DD):',String(x.starts_at).slice(0,10));if(!d)return;const t=prompt('Novo horário (HH:MM):',String(x.starts_at).slice(11,16));if(!t)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){alert('Data ou horário inválido.');return}const starts_at=new Date(d+'T'+t+':00-03:00').toISOString();const {data,error}=await db.from('lessons').update({starts_at,updated_at:new Date().toISOString()}).eq('id',id).select('*, students(name)').single();if(error){alert('Erro ao reagendar: '+error.message);return}lessons=lessons.map(a=>a.id===id?data:a);selectedCalendarDay=new Date(d+'T12:00:00');calendarCursor=new Date(selectedCalendarDay.getFullYear(),selectedCalendarDay.getMonth(),1);renderCalendar()}
+
 month.addEventListener('change',renderFinance);
+document.getElementById('lessonDate').value=dayKey(new Date());
 </script></body></html>
