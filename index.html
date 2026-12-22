@@ -84,7 +84,7 @@ const content=document.getElementById("content");
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 function go(page){current=page;document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));document.getElementById("crumb").textContent=pages[page].title;document.getElementById("sidebar").classList.remove("open");render()}
 function head(actions=""){const p=pages[current];return `<div class="page-head"><div><div class="eyebrow">${p.eyebrow}</div><h1>${p.title}</h1><p>${p.desc}</p></div><div class="head-actions">${actions}</div></div>`}
-function dashboard(){return `${head('<button class="btn subtle" onclick="toast('Os dados reais serão conectados na próxima etapa.\\')">↻ Atualizar</button><button class="btn primary" onclick="openStudent()">＋ Novo aluno</button>')}
+function dashboard(){return `${head('<button class="btn subtle" onclick="toast('Os dados reais serão conectados na próxima etapa.')">↻ Atualizar</button><button class="btn primary" onclick="openStudent()">＋ Novo aluno</button>')}
 <div class="grid stats">
 <div class="stat"><div class="stat-top">Alunos ativos <span class="stat-icon">♟</span></div><div class="stat-value">—</div><div class="stat-note">Aguardando conexão com a base</div></div>
 <div class="stat"><div class="stat-top">Recebido no mês <span class="stat-icon">＄</span></div><div class="stat-value">R$ —</div><div class="stat-note">Valores reais não carregados</div></div>
