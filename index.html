@@ -5,6 +5,7 @@
 <title>NEW HERA | Gestão</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#090d2e;--panel:#171b55;--panel2:#20266d;--blue:#168cff;--cyan:#00c9b1;--pink:#d83acb;--text:#f5f6ff;--muted:#aab0dc;--line:#343a7d}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#080b28,#11134b 65%,#080b28);color:var(--text);font:14px Inter,Arial,sans-serif;min-height:100vh}
@@ -28,7 +29,7 @@ table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;
 .rowactions{display:flex;gap:8px;align-items:center}.rowactions select{min-width:130px;width:auto;padding:7px}
 .toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}.toolbar input{max-width:280px}
 .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.formgrid label{margin-top:3px}.formgrid button{align-self:end}
-.notice{padding:12px;background:#242b70;border-radius:9px;color:#dce1ff;margin:12px 0}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.calendar-weekday{text-align:center;color:#aab0dc;font-size:11px;padding:8px 2px}.calendar-day{min-height:88px;background:#101443;border:1px solid #343a7d;border-radius:9px;padding:7px;cursor:pointer;overflow:hidden}.calendar-day.selected,.calendar-day:hover{border-color:#f1c75b}.calendar-day.outside{opacity:.4}.calendar-day.today{box-shadow:inset 0 0 0 1px #00c9b1}.daynum{font-weight:800;margin-bottom:5px}.cal-event{font-size:10px;padding:4px;border-radius:5px;margin:3px 0;background:#263b79;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-event.completed{background:#155c50}.calendar-lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.lesson-item{padding:11px 0;border-bottom:1px solid #30366f}.lesson-item strong{display:block}.lesson-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.lesson-actions select{width:auto;min-width:120px;padding:7px}@media(max-width:650px){.calendar-lower{grid-template-columns:1fr}.calendar-day{min-height:66px;padding:4px}.cal-event{font-size:9px;padding:3px}}.error{color:#ff9baf}.success{color:#7ff0d0}
+.notice{padding:12px;background:#242b70;border-radius:9px;color:#dce1ff;margin:12px 0}.google-sync{margin:14px 0;padding:15px;border:1px solid #3b478f;border-radius:11px;background:#111744}.google-sync-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.google-sync-actions{display:flex;gap:8px;flex-wrap:wrap}.google-sync small{display:block;color:#aab0dc;margin-top:8px}.google-sync input{max-width:440px;margin-top:8px}.google-status{font-size:12px;margin-top:8px;color:#aab0dc}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.calendar-weekday{text-align:center;color:#aab0dc;font-size:11px;padding:8px 2px}.calendar-day{min-height:88px;background:#101443;border:1px solid #343a7d;border-radius:9px;padding:7px;cursor:pointer;overflow:hidden}.calendar-day.selected,.calendar-day:hover{border-color:#f1c75b}.calendar-day.outside{opacity:.4}.calendar-day.today{box-shadow:inset 0 0 0 1px #00c9b1}.daynum{font-weight:800;margin-bottom:5px}.cal-event{font-size:10px;padding:4px;border-radius:5px;margin:3px 0;background:#263b79;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-event.completed{background:#155c50}.calendar-lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.lesson-item{padding:11px 0;border-bottom:1px solid #30366f}.lesson-item strong{display:block}.lesson-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.lesson-actions select{width:auto;min-width:120px;padding:7px}@media(max-width:650px){.calendar-lower{grid-template-columns:1fr}.calendar-day{min-height:66px;padding:4px}.cal-event{font-size:9px;padding:3px}}.error{color:#ff9baf}.success{color:#7ff0d0}
 @media(max-width:950px){.sidebar{width:70px;padding:18px 8px}.brand span:not(.bee){display:none}.nav button{font-size:0;text-align:center}.nav button:first-letter{font-size:18px}main{margin-left:70px;padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.grid2{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.filters{width:100%;flex-wrap:wrap}.filters select{flex:1}.kpis{gap:9px}.kpi{padding:13px;min-height:120px}.kpi strong{font-size:20px}.formgrid{grid-template-columns:1fr}}
 
@@ -115,6 +116,13 @@ table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;
  <section id="calendar" class="section">
   <div class="panel">
    <div class="calendar-head"><div><h2>Agenda de aulas</h2><span class="muted">Calendário escolar NEW HERA</span></div><div class="rowactions"><button onclick="moveCalendar(-1)">‹</button><button onclick="goCalendarToday()" style="background:#30366f">Hoje</button><button onclick="moveCalendar(1)">›</button></div><strong id="calendarMonthLabel" class="gold"></strong></div>
+   <div class="google-sync">
+    <div class="google-sync-head"><div><strong>↔ Google Agenda</strong><div class="muted" style="margin-top:5px">Envie as aulas da NEW HERA para sua agenda Google.</div></div><div class="google-sync-actions"><button onclick="connectGoogle()" style="background:#fff;color:#333">Conectar Google</button><button onclick="syncGoogleLessons()" style="background:#168b76">Sincronizar aulas</button></div></div>
+    <label for="googleClientId">ID do cliente OAuth do Google</label><input id="googleClientId" placeholder="Cole aqui o Client ID terminado em .apps.googleusercontent.com">
+    <div class="google-sync-actions" style="margin-top:8px"><button onclick="saveGoogleClientId()" style="background:#30366f">Salvar ID</button><button onclick="disconnectGoogle()" style="background:#454b70">Desconectar</button></div>
+    <div id="googleSyncStatus" class="google-status">Configuração necessária: informe o Client ID do Google Cloud e conecte sua conta.</div>
+    <small>Sincronização unidirecional: aulas cadastradas e alteradas na NEW HERA são enviadas ao Google Agenda. O acesso é autorizado por você; o token não é salvo no navegador.</small>
+   </div>
    <div id="calendarGrid" class="calendar-grid"></div>
   </div>
   <div class="calendar-lower">
@@ -150,7 +158,7 @@ table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;
 const SUPABASE_URL='https://kpchpnmqsbzoeyosregi.supabase.co';
 const SUPABASE_KEY='sb_publishable_Ttm7hsWi8L4QNzcti1Mezw_tE8u_6Pk';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let students=[],transactions=[],lessons=[],trendChart,statusChart;let calendarCursor=new Date();calendarCursor.setDate(1);let selectedCalendarDay=new Date();const statusEl=document.getElementById('status');
+let students=[],transactions=[],lessons=[],trendChart,statusChart;let googleTokenClient=null,googleAccessToken=null,googleClientId=localStorage.getItem('newhera_google_client_id')||'';let calendarCursor=new Date();calendarCursor.setDate(1);let selectedCalendarDay=new Date();const statusEl=document.getElementById('status');
 const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labelStatus=s=>({active:'Ativo',inactive:'Inativo',paused:'A confirmar',paid:'Pago',pending:'Pendente',cancelled:'Cancelado'}[s]||s||'—');
@@ -158,6 +166,52 @@ async function login(){let {error}=await db.auth.signInWithPassword({email:email
 async function logout(){await db.auth.signOut();app.style.display='none';document.getElementById('login').style.display='block'}
 async function start(){document.getElementById('login').style.display='none';app.style.display='block';await loadData()}
 (async()=>{let {data}=await db.auth.getSession();if(data.session)start()})();
+
+function googleMessage(msg,isError=false){const el=document.getElementById('googleSyncStatus');if(el){el.textContent=msg;el.style.color=isError?'#ff9baf':'#7ff0d0'}}
+function saveGoogleClientId(){const id=document.getElementById('googleClientId').value.trim();if(!id||!id.endsWith('.apps.googleusercontent.com')){googleMessage('Informe um Client ID válido do Google Cloud.',true);return}googleClientId=id;localStorage.setItem('newhera_google_client_id',id);googleMessage('Client ID salvo neste navegador. Agora clique em Conectar Google.')}
+function disconnectGoogle(){googleAccessToken=null;googleTokenClient=null;googleMessage('Conta Google desconectada deste navegador.')}
+function connectGoogle(){
+ const field=document.getElementById('googleClientId');if(field&&!field.value.trim()&&googleClientId)field.value=googleClientId;
+ if(field&&field.value.trim()!==googleClientId){saveGoogleClientId()}
+ if(!googleClientId){googleMessage('Primeiro informe e salve o Client ID do Google Cloud.',true);return}
+ if(!window.google?.accounts?.oauth2){googleMessage('O serviço de autenticação do Google ainda está carregando. Aguarde alguns segundos e tente novamente.',true);return}
+ googleTokenClient=google.accounts.oauth2.initTokenClient({client_id:googleClientId,scope:'https://www.googleapis.com/auth/calendar.events',callback:async(resp)=>{if(resp.error){googleMessage('Falha na autorização Google: '+resp.error,true);return}googleAccessToken=resp.access_token;googleMessage('Google Agenda conectado. Você já pode sincronizar suas aulas.');}});
+ googleTokenClient.requestAccessToken({prompt:'consent'});
+}
+async function googleApi(path,method='GET',body=null){
+ if(!googleAccessToken)throw new Error('Conecte sua conta Google antes de sincronizar.');
+ const res=await fetch('https://www.googleapis.com/calendar/v3/'+path,{method,headers:{Authorization:'Bearer '+googleAccessToken,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.error?.message||'Erro na API do Google Agenda ('+res.status+').');
+ return data;
+}
+function googleEventForLesson(x){
+ const start=new Date(x.starts_at),end=new Date(start.getTime()+Number(x.duration_minutes||60)*60000);
+ const studentName=x.students?.name||students.find(s=>s.id===x.student_id)?.name||'Aluno';
+ return {summary:studentName+' — '+(x.title||'Aula NEW HERA'),description:'Aula da NEW HERA MUSIC SCHOOL\\nTipo: '+(x.lesson_type||'regular')+'\\nSituação: '+(x.status||'scheduled')+(x.notes?'\\nObservações: '+x.notes:''),start:{dateTime:start.toISOString(),timeZone:'America/Sao_Paulo'},end:{dateTime:end.toISOString(),timeZone:'America/Sao_Paulo'}};
+}
+async function syncLessonToGoogle(x){
+ if(!googleAccessToken)return false;
+ const body=googleEventForLesson(x);
+ let result;
+ if(x.google_event_id){
+  result=await googleApi('calendars/primary/events/'+encodeURIComponent(x.google_event_id),'PATCH',{...body,status:x.status==='cancelled'?'cancelled':'confirmed'});
+ }else if(x.status!=='cancelled'){
+  result=await googleApi('calendars/primary/events','POST',body);
+  const {error}=await db.from('lessons').update({google_event_id:result.id,google_calendar_id:'primary',updated_at:new Date().toISOString()}).eq('id',x.id);
+  if(error)throw new Error('Evento criado no Google, mas não consegui registrar o vínculo no banco: '+error.message);
+  x.google_event_id=result.id;x.google_calendar_id='primary';
+ }else{return true}
+ return true;
+}
+async function syncGoogleLessons(){
+ if(!googleAccessToken){googleMessage('Conecte sua conta Google antes de sincronizar.',true);return}
+ const pending=lessons.filter(x=>x.status!=='cancelled'||x.google_event_id);
+ let done=0;googleMessage('Sincronizando '+pending.length+' aula(s)...');
+ for(const x of pending){try{await syncLessonToGoogle(x);done++}catch(e){googleMessage('Sincronizadas '+done+' de '+pending.length+'. Erro: '+e.message,true);return}}
+ googleMessage(done+' aula(s) sincronizada(s) com o Google Agenda.');
+}
+
 async function loadData(){
  statusEl.textContent='Carregando dados...';
  const [s,t,l]=await Promise.all([db.from('students').select('*').order('name'),db.from('finance_transactions').select('*, students(name)').order('transaction_date',{ascending:false}),db.from('lessons').select('*, students(name)').order('starts_at',{ascending:true})]);
@@ -209,11 +263,11 @@ async function saveLesson(){
  const starts_at=new Date(date+'T'+time+':00-03:00').toISOString();
  const {data,error}=await db.from('lessons').insert({student_id,starts_at,duration_minutes,status:'scheduled',title,lesson_type,notes}).select('*, students(name)').single();
  if(error){alert('Erro ao salvar aula: '+error.message);return}
- lessons.push(data);selectedCalendarDay=new Date(date+'T12:00:00');calendarCursor=new Date(selectedCalendarDay.getFullYear(),selectedCalendarDay.getMonth(),1);document.getElementById('lessonTitle').value='';document.getElementById('lessonNotes').value='';renderCalendar();alert('Aula agendada e salva na nuvem.');
+ lessons.push(data);if(googleAccessToken){try{await syncLessonToGoogle(data)}catch(e){googleMessage('Aula salva na NEW HERA, mas falhou no Google: '+e.message,true)}}selectedCalendarDay=new Date(date+'T12:00:00');calendarCursor=new Date(selectedCalendarDay.getFullYear(),selectedCalendarDay.getMonth(),1);document.getElementById('lessonTitle').value='';document.getElementById('lessonNotes').value='';renderCalendar();alert('Aula agendada e salva na nuvem.');
 }
-async function updateLessonStatus(id,status){const {error}=await db.from('lessons').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('Erro ao atualizar: '+error.message);return}const x=lessons.find(a=>a.id===id);if(x)x.status=status;renderCalendar()}
-async function rescheduleLesson(id){const x=lessons.find(a=>a.id===id);if(!x)return;const d=prompt('Nova data (AAAA-MM-DD):',String(x.starts_at).slice(0,10));if(!d)return;const t=prompt('Novo horário (HH:MM):',String(x.starts_at).slice(11,16));if(!t)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){alert('Data ou horário inválido.');return}const starts_at=new Date(d+'T'+t+':00-03:00').toISOString();const {data,error}=await db.from('lessons').update({starts_at,updated_at:new Date().toISOString()}).eq('id',id).select('*, students(name)').single();if(error){alert('Erro ao reagendar: '+error.message);return}lessons=lessons.map(a=>a.id===id?data:a);selectedCalendarDay=new Date(d+'T12:00:00');calendarCursor=new Date(selectedCalendarDay.getFullYear(),selectedCalendarDay.getMonth(),1);renderCalendar()}
+async function updateLessonStatus(id,status){const {error}=await db.from('lessons').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('Erro ao atualizar: '+error.message);return}const x=lessons.find(a=>a.id===id);if(x){x.status=status;if(googleAccessToken){try{await syncLessonToGoogle(x)}catch(e){googleMessage('Situação salva, mas falhou no Google: '+e.message,true)}}}renderCalendar()}
+async function rescheduleLesson(id){const x=lessons.find(a=>a.id===id);if(!x)return;const d=prompt('Nova data (AAAA-MM-DD):',String(x.starts_at).slice(0,10));if(!d)return;const t=prompt('Novo horário (HH:MM):',String(x.starts_at).slice(11,16));if(!t)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){alert('Data ou horário inválido.');return}const starts_at=new Date(d+'T'+t+':00-03:00').toISOString();const {data,error}=await db.from('lessons').update({starts_at,updated_at:new Date().toISOString()}).eq('id',id).select('*, students(name)').single();if(error){alert('Erro ao reagendar: '+error.message);return}lessons=lessons.map(a=>a.id===id?data:a);if(googleAccessToken){try{await syncLessonToGoogle(data)}catch(e){googleMessage('Aula reagendada na NEW HERA, mas falhou no Google: '+e.message,true)}}selectedCalendarDay=new Date(d+'T12:00:00');calendarCursor=new Date(selectedCalendarDay.getFullYear(),selectedCalendarDay.getMonth(),1);renderCalendar()}
 
 month.addEventListener('change',renderFinance);
-document.getElementById('lessonDate').value=dayKey(new Date());
+document.getElementById('lessonDate').value=dayKey(new Date());if(googleClientId&&document.getElementById('googleClientId'))document.getElementById('googleClientId').value=googleClientId;
 </script></body></html>
