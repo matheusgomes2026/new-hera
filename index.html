@@ -188,7 +188,7 @@ async function googleApi(path,method='GET',body=null){
 function googleEventForLesson(x){
  const start=new Date(x.starts_at),end=new Date(start.getTime()+Number(x.duration_minutes||60)*60000);
  const studentName=x.students?.name||students.find(s=>s.id===x.student_id)?.name||'Aluno';
- return {summary:studentName+' — '+(x.title||'Aula NEW HERA'),description:'Aula da NEW HERA MUSIC SCHOOL\\nTipo: '+(x.lesson_type||'regular')+'\\nSituação: '+(x.status||'scheduled')+(x.notes?'\\nObservações: '+x.notes:''),start:{dateTime:start.toISOString(),timeZone:'America/Sao_Paulo'},end:{dateTime:end.toISOString(),timeZone:'America/Sao_Paulo'}};
+ return {summary:studentName+' — '+(x.title||'Aula NEW HERA'),description:'Aula da NEW HERA MUSIC SCHOOL\nTipo: '+(x.lesson_type||'regular')+'\nSituação: '+(x.status||'scheduled')+(x.notes?'\nObservações: '+x.notes:''),start:{dateTime:start.toISOString(),timeZone:'America/Sao_Paulo'},end:{dateTime:end.toISOString(),timeZone:'America/Sao_Paulo'}};
 }
 async function syncLessonToGoogle(x){
  if(!googleAccessToken)return false;
